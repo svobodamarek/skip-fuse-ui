@@ -624,6 +624,15 @@ extension View {
         stubView()
     }
 
+    /// Where scroll content rests before the user scrolls it. Only `.bottom` has an
+    /// effect, on a lazy vertical stack: it starts at its end and stays there while
+    /// its content or its viewport changes size, until the user scrolls away.
+    nonisolated public func defaultScrollAnchor(_ anchor: UnitPoint?) -> some View {
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.defaultScrollAnchor(bridgedIsBottom: anchor == .bottom)
+        }
+    }
+
     @available(*, unavailable)
     nonisolated public func scrollPosition(_ position: Binding<ScrollPosition>, anchor: UnitPoint? = nil) -> some View {
         stubView()

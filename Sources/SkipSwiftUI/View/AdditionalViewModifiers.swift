@@ -212,14 +212,13 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
+    // Compose controls have one size: the view is unchanged.
     nonisolated public func controlSize(_ controlSize: ControlSize) -> some View {
-        stubView()
+        return self
     }
 
-    @available(*, unavailable)
     nonisolated public func controlSize<T>(_ range: T) -> some View where T : RangeExpression, T.Bound == ControlSize {
-        stubView()
+        return self
     }
 }
 
@@ -382,6 +381,28 @@ extension View {
             }) { (oldValue: SwiftEquatable, newValue: SwiftEquatable) in
                 action(oldValue.base as! T, newValue.base as! T)
             }
+        }
+    }
+}
+
+extension View {
+    /// Calls `action` with this view's frame in the global space each time layout
+    /// places it somewhere new, and with `nil` once when the view leaves.
+    ///
+    /// A `GeometryReader` whose view moves is composed again on every frame, with
+    /// everything its content builds: for the rows of a scrolling list that is
+    /// every visible row on every scrolled frame. This callback runs from layout
+    /// and composes nothing. The frame is clipped as `frame(in: .global)` is; a
+    /// view that is clipped away entirely keeps the last frame it reported.
+    ///
+    /// A new `token` reports the current frame again, to the action that came
+    /// with it: pass what the action files the frame under.
+    nonisolated public func onGlobalFrameChange<Token: Hashable>(token: Token, _ action: @escaping (CGRect?) -> Void) -> some View {
+        let bridgedToken = Int(Int32(truncatingIfNeeded: token.hashValue))
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.onGlobalFrameChange(bridgedToken: bridgedToken, bridgedAction: { x, y, width, height in
+                action(width < 0 ? nil : CGRect(x: x, y: y, width: width, height: height))
+            })
         }
     }
 }
@@ -617,6 +638,22 @@ extension View {
 
     @inlinable nonisolated public func badge(_ key: LocalizedStringKey) -> some View {
         return badge(Text(key))
+    }
+
+    /// A tab's badge whose count is read where the badge is drawn, not where
+    /// the tabs are built.
+    ///
+    /// `badge(_:)` takes a value: the view that builds the tabs reads the
+    /// count in its own body, and on Android a change of it builds that view
+    /// and everything below it again (the root of an app, with the open
+    /// screen, for every message that arrives). The tab bar calls `count`
+    /// inside the tab icon's own scope. What it reads there (a property of an
+    /// observable model) draws the icon again when it changes, and nothing
+    /// else. Zero shows no badge. Set it beside the `tabItem`.
+    nonisolated public func androidLiveBadge(_ count: @escaping () -> Int) -> some View {
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.badge(bridgedLiveCount: count)
+        }
     }
 
     @inlinable nonisolated public func badge(_ label: String?) -> some View {

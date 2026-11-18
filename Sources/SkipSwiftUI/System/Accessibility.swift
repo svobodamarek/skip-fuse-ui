@@ -94,24 +94,21 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
+    // Hints are not bridged to Compose semantics yet: the view is unchanged.
     nonisolated public func accessibilityHint(_ hint: Text, isEnabled: Bool = true) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+        return self
     }
 
-    @available(*, unavailable)
-    nonisolated public func accessibilityHint(_ hintKey: LocalizedStringKey, isEnabled: Bool) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+    nonisolated public func accessibilityHint(_ hintKey: LocalizedStringKey, isEnabled: Bool = true) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
+        return self
     }
 
-    @available(*, unavailable)
-    @_disfavoredOverload nonisolated public func accessibilityHint(_ hintResource: AndroidLocalizedStringResource, isEnabled: Bool) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+    @_disfavoredOverload nonisolated public func accessibilityHint(_ hintResource: AndroidLocalizedStringResource, isEnabled: Bool = true) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
+        return self
     }
 
-    @available(*, unavailable)
-    @_disfavoredOverload nonisolated public func accessibilityHint<S>(_ hint: S, isEnabled: Bool) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ where S : StringProtocol {
-        stubView()
+    @_disfavoredOverload nonisolated public func accessibilityHint<S>(_ hint: S, isEnabled: Bool = true) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ where S : StringProtocol {
+        return self
     }
 }
 
@@ -421,9 +418,9 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
+    /// Compose keeps each child's own semantics; grouping is Apple metadata.
     nonisolated public func accessibilityElement(children: AccessibilityChildBehavior = .ignore) -> some View {
-        stubView()
+        return self
     }
 }
 
@@ -501,14 +498,12 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
     nonisolated public func accessibilityAction(_ actionKind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+        return self
     }
 
-    @available(*, unavailable)
     nonisolated public func accessibilityAction(named name: Text, _ handler: @escaping () -> Void) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+        return self
     }
 }
 
@@ -527,19 +522,16 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
     nonisolated public func accessibilityAction(named nameKey: LocalizedStringKey, _ handler: @escaping () -> Void) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+        return self
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload nonisolated public func accessibilityAction(named nameResource: AndroidLocalizedStringResource, _ handler: @escaping () -> Void) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ {
-        stubView()
+        return self
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload nonisolated public func accessibilityAction<S>(named name: S, _ handler: @escaping () -> Void) -> some View /* ModifiedContent<Self, AccessibilityAttachmentModifier> */ where S : StringProtocol {
-        stubView()
+        return self
     }
 }
 

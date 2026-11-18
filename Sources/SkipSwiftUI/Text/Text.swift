@@ -342,9 +342,9 @@ extension Text {
         return text
     }
 
-    @available(*, unavailable)
+    // Tabular figures are not bridged: the text keeps its font's digits.
     nonisolated public func monospacedDigit() -> Text {
-        fatalError()
+        return self
     }
 
     nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> Text {
@@ -428,9 +428,8 @@ extension View {
         }
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
-        stubView()
+        return self
     }
 
     @_disfavoredOverload nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> some View {

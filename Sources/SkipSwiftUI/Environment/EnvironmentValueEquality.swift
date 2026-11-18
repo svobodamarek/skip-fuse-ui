@@ -11,5 +11,20 @@ func Java_environmentEquality<Value>(for value: Value) -> SwiftEquatable? {
     if Value.self is AnyObject.Type {
         return SwiftEquatable(ObjectIdentifier(value as AnyObject))
     }
+    // An optional reference is the object it holds, or nothing. Without a token
+    // an `Owner?` environment value counted as changed every time it was set.
+    let mirror = Mirror(reflecting: value)
+    if mirror.displayStyle == .optional {
+        guard let wrapped = mirror.children.first?.value else {
+            return SwiftEquatable(EnvironmentNoValue())
+        }
+        if type(of: wrapped) is AnyObject.Type {
+            return SwiftEquatable(ObjectIdentifier(wrapped as AnyObject))
+        }
+    }
     return nil
+}
+
+/// The token of an optional environment value that holds nothing.
+private struct EnvironmentNoValue: Equatable {
 }

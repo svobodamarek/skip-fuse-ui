@@ -21,7 +21,29 @@ extension ForEach : SkipUIBridging {
         } else {
             indexedIdentifier = nil
         }
-        var forEach = SkipUI.ForEach(startIndex: { data.startIndex as! Int }, endIndex: { data.endIndex as! Int }, identifier: indexedIdentifier, bridgedContent: {
+        // A lazy list asks for the key of every item around the ones on screen
+        // each time its items change: a block of keys in one call, not two
+        // calls for each. Not with delete or move actions, which change the
+        // data under this view.
+        let keys: ((Int, Int) -> String)?
+        if let id, onDelete == nil, onMove == nil {
+            keys = { start, end in
+                let upper = Swift.min(end, data.endIndex as! Int)
+                guard start >= (data.startIndex as! Int), start < upper else { return "" }
+                var joined = ""
+                for index in start..<upper {
+                    let key = id(data[index as! Data.Index]).description
+                    // The separator in a key: the caller asks for these keys one by one
+                    if key.contains("\u{1F}") { return "" }
+                    if index > start { joined.append("\u{1F}") }
+                    joined.append(key)
+                }
+                return joined
+            }
+        } else {
+            keys = nil
+        }
+        var forEach = SkipUI.ForEach(startIndex: { data.startIndex as! Int }, endIndex: { data.endIndex as! Int }, identifier: indexedIdentifier, keys: keys, bridgedContent: {
             let view = content(data[$0 as! Data.Index])
             return (view as? SkipUIBridging)?.Java_view ?? SkipUI.EmptyView()
         })

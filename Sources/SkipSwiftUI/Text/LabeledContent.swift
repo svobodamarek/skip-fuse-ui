@@ -2,50 +2,67 @@
 // SPDX-License-Identifier: MPL-2.0
 import Foundation
 import SkipFuse
+import SkipUI
 
-public struct LabeledContent<Label, Content> {
+// SwiftUI's own type constrains only its `View` conformance. Bridging needs
+// the conformance unconditionally, so the parameters are views here.
+public struct LabeledContent<Label, Content> where Label : View, Content : View {
+    private let label: Label
+    private let content: Content
 }
 
-extension LabeledContent : View where Label : View, Content : View {
-    @available(*, unavailable)
+extension LabeledContent : View {
     nonisolated public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
-        fatalError()
+        self.label = label()
+        self.content = content()
     }
 
     public typealias Body = Never
 }
 
+extension LabeledContent : SkipUIBridging {
+    public var Java_view: any SkipUI.View {
+        // SkipUI has no labeled content of its own. A row: the label leading and
+        // the content trailing in the secondary colour, as a form row shows it on iOS.
+        return HStack(spacing: 8) {
+            label
+            Spacer(minLength: 8)
+            content.foregroundStyle(Color.secondary)
+        }.Java_viewOrEmpty
+    }
+}
+
 extension LabeledContent where Label == Text, Content : View {
-    @available(*, unavailable)
     public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) {
-        fatalError()
+        self.label = Text(titleKey)
+        self.content = content()
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init(_ titleResource: AndroidLocalizedStringResource, @ViewBuilder content: () -> Content) {
-        fatalError()
+        self.label = Text(titleResource)
+        self.content = content()
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init<S>(_ title: S, @ViewBuilder content: () -> Content) where S : StringProtocol {
-        fatalError()
+        self.label = Text(title)
+        self.content = content()
     }
 }
 
 extension LabeledContent where Label == Text, Content == Text {
-    @available(*, unavailable)
     public init<S>(_ titleKey: LocalizedStringKey, value: S) where S : StringProtocol {
-        fatalError()
+        self.label = Text(titleKey)
+        self.content = Text(value)
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init<S>(_ titleResource: AndroidLocalizedStringResource, value: S) where S : StringProtocol {
-        fatalError()
+        self.label = Text(titleResource)
+        self.content = Text(value)
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init<S1, S2>(_ title: S1, value: S2) where S1 : StringProtocol, S2 : StringProtocol {
-        fatalError()
+        self.label = Text(title)
+        self.content = Text(value)
     }
 
     @available(*, unavailable)

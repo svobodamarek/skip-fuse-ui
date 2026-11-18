@@ -191,20 +191,20 @@ extension MenuStyle where Self == DefaultMenuStyle {
 }
 
 public struct BorderlessButtonMenuStyle : MenuStyle {
-    @available(*, unavailable)
     public init() {
-        fatalError()
     }
 
     @MainActor @preconcurrency public func makeBody(configuration: ButtonMenuStyle.Configuration) -> some View {
         stubView()
     }
+
+    // A Compose menu draws its label without a border: the default style.
+    public let identifier = 0 // For bridging
 }
 
 extension MenuStyle where Self == BorderlessButtonMenuStyle {
-    @available(*, unavailable)
     @MainActor @preconcurrency public static var borderlessButton: BorderlessButtonMenuStyle {
-        fatalError()
+        return BorderlessButtonMenuStyle()
     }
 }
 
