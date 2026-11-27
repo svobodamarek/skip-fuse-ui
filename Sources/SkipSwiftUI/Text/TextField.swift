@@ -1,5 +1,4 @@
 // Copyright 2025–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 import Foundation
 import SkipFuse
 import SkipUI
@@ -9,8 +8,7 @@ public struct TextField<Label> where Label : View {
     private let prompt: Text?
     private let label: Label
     private var selection: Binding<TextSelection?>? = nil
-    /// Made with `axis: .vertical`: the field grows with its text, up to the line limit.
-    private var isVertical = false
+    private var axis = Axis.horizontal
 }
 
 extension TextField : View {
@@ -19,7 +17,7 @@ extension TextField : View {
 
 extension TextField : SkipUIBridging {
     public var Java_view: any SkipUI.View {
-        return SkipUI.TextField(getText: { text.wrappedValue }, setText: { text.wrappedValue = $0 }, getSelection: { selection?.wrappedValue }, setSelection: { selection?.wrappedValue = $0 }, prompt: prompt?.Java_view as? SkipUI.Text, isSecure: false, isVertical: isVertical, bridgedLabel: label.Java_viewOrEmpty)
+        return SkipUI.TextField(getText: { text.wrappedValue }, setText: { text.wrappedValue = $0 }, getSelection: { selection?.wrappedValue }, setSelection: { selection?.wrappedValue = $0 }, prompt: prompt?.Java_view as? SkipUI.Text, isSecure: false, bridgedAxis: Int(axis.rawValue), bridgedLabel: label.Java_viewOrEmpty)
     }
 }
 
@@ -231,7 +229,7 @@ extension TextField where Label == Text {
         self.text = text
         self.label = Text(titleKey)
         self.prompt = prompt
-        self.isVertical = axis == .vertical
+        self.axis = axis
     }
 
     @_disfavoredOverload public init(_ titleResource: AndroidLocalizedStringResource, text: Binding<String>, axis: Axis) {
@@ -242,7 +240,7 @@ extension TextField where Label == Text {
         self.text = text
         self.label = Text(titleResource)
         self.prompt = prompt
-        self.isVertical = axis == .vertical
+        self.axis = axis
     }
 
     @_disfavoredOverload public init<S>(_ title: S, text: Binding<String>, axis: Axis) where S : StringProtocol {
@@ -253,7 +251,7 @@ extension TextField where Label == Text {
         self.text = text
         self.label = Text(title)
         self.prompt = prompt
-        self.isVertical = axis == .vertical
+        self.axis = axis
     }
 }
 
@@ -262,7 +260,7 @@ extension TextField {
         self.text = text
         self.label = label()
         self.prompt = prompt
-        self.isVertical = axis == .vertical
+        self.axis = axis
     }
 }
 
@@ -300,7 +298,7 @@ extension TextField where Label == Text {
         self.label = Text(titleKey)
         self.prompt = prompt
         self.selection = selection
-        self.isVertical = axis == .vertical
+        self.axis = axis ?? Axis.horizontal
     }
 
     @_disfavoredOverload public init(_ titleResource: AndroidLocalizedStringResource, text: Binding<String>, selection: Binding<TextSelection?>, prompt: Text? = nil, axis: Axis? = nil) {
@@ -308,7 +306,7 @@ extension TextField where Label == Text {
         self.label = Text(titleResource)
         self.prompt = prompt
         self.selection = selection
-        self.isVertical = axis == .vertical
+        self.axis = axis ?? Axis.horizontal
     }
 
     @_disfavoredOverload public init<S>(_ title: S, text: Binding<String>, selection: Binding<TextSelection?>, prompt: Text? = nil, axis: Axis? = nil) where S : StringProtocol {
@@ -316,7 +314,7 @@ extension TextField where Label == Text {
         self.label = Text(title)
         self.prompt = prompt
         self.selection = selection
-        self.isVertical = axis == .vertical
+        self.axis = axis ?? Axis.horizontal
     }
 }
 
@@ -485,6 +483,14 @@ extension View {
     nonisolated public func textFieldStyle<S>(_ style: S) -> some View where S : TextFieldStyle {
         return ModifierView(target: self) {
             $0.Java_viewOrEmpty.textFieldStyle(bridgedStyle: style.identifier)
+        }
+    }
+}
+
+extension View {
+    nonisolated public func textFieldContentPadding(top: Double, leading: Double, bottom: Double, trailing: Double) -> some View {
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.textFieldContentPadding(bridgedTop: top, bridgedLeading: leading, bridgedBottom: bottom, bridgedTrailing: trailing)
         }
     }
 }

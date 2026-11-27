@@ -1,5 +1,4 @@
 // Copyright 2025–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 #if !ROBOLECTRIC && canImport(CoreGraphics)
 import CoreGraphics
 #endif
@@ -111,9 +110,29 @@ extension EnvironmentValues {
         case "timeZone":
             let identifier = bridgedValue as? String
             return identifier == nil ? TimeZone.current : TimeZone(identifier: identifier!) ?? .current
+        case "truncationMode":
+            return Text.TruncationMode(bridgedValue: bridgedValue as? Int)
         case "verticalSizeClass":
             let rawValue = bridgedValue as? Int
             return rawValue == nil ? nil : UserInterfaceSizeClass(rawValue: rawValue!) ?? .regular
+        case "accessibilityEnabled", "accessibilityInvertColors", "accessibilityReduceMotion",
+            "accessibilityReduceTransparency", "accessibilitySwitchControlEnabled", "accessibilityVoiceOverEnabled":
+            return bridgedValue as? Bool ?? false
+        case "legibilityWeight":
+            guard let legibilityWeight = bridgedValue as? SkipUI.LegibilityWeight else {
+                return nil
+            }
+            switch legibilityWeight {
+            case .bold:
+                return LegibilityWeight.bold
+            case .regular:
+                return LegibilityWeight.regular
+            default:
+                return nil
+            }
+        case "colorSchemeContrast":
+            let rawValue = bridgedValue as? Int
+            return rawValue == ColorSchemeContrast.increased.rawValue ? ColorSchemeContrast.increased : ColorSchemeContrast.standard
         default:
             return nil
         }
@@ -133,7 +152,7 @@ extension EnvironmentValues {
                 return nil
             }
             #if compiler(>=6.0)
-            return SkipUI.DismissAction(action: { MainActor.assumeIsolated { action() } })
+            return SkipUI.DismissAction(action: { assumeMainActorUnchecked { action() } })
             #else
             return SkipUI.DismissAction(action: action)
             #endif
@@ -157,7 +176,7 @@ extension EnvironmentValues {
             }
             let javaHandler: (URL) -> SkipUI.OpenURLAction.Result = { url in
                 #if compiler(>=6.0)
-                let result = MainActor.assumeIsolated { openURLAction.handler(url) }
+                let result = assumeMainActorUnchecked { openURLAction.handler(url) }
                 #else
                 let result = openURLAction.handler(url)
                 #endif
@@ -166,7 +185,7 @@ extension EnvironmentValues {
             if let javaSystemHandler = openURLAction.systemHandler {
                 return SkipUI.OpenURLAction(handler: javaHandler, systemHandler: { url in
                     #if compiler(>=6.0)
-                    try MainActor.assumeIsolated { try javaSystemHandler(url) }
+                    try assumeMainActorUnchecked { try javaSystemHandler(url) }
                     #else
                     try javaSystemHandler(url)
                     #endif
@@ -192,8 +211,27 @@ extension EnvironmentValues {
             return (value as? ScrollDismissesKeyboardMode ?? .automatic).identifier
         case "timeZone":
             return (value as? TimeZone ?? TimeZone.current).identifier
+        case "truncationMode":
+            return (value as? Text.TruncationMode ?? .tail).bridgedValue
         case "verticalSizeClass":
             return (value as? UserInterfaceSizeClass)?.rawValue
+        case "accessibilityEnabled", "accessibilityInvertColors", "accessibilityReduceMotion",
+            "accessibilityReduceTransparency", "accessibilitySwitchControlEnabled", "accessibilityVoiceOverEnabled":
+            return value as? Bool
+        case "legibilityWeight":
+            guard let legibilityWeight = value as? LegibilityWeight else {
+                return nil
+            }
+            switch legibilityWeight {
+            case .bold:
+                return SkipUI.LegibilityWeight.bold
+            case .regular:
+                return SkipUI.LegibilityWeight.regular
+            default:
+                return nil
+            }
+        case "colorSchemeContrast":
+            return (value as? ColorSchemeContrast)?.rawValue
         default:
             return nil
         }
@@ -218,7 +256,16 @@ extension EnvironmentValues {
         keys[\EnvironmentValues.scenePhase] = "scenePhase"
         keys[\EnvironmentValues.scrollDismissesKeyboardMode] = "scrollDismissesKeyboardMode"
         keys[\EnvironmentValues.timeZone] = "timeZone"
+        keys[\EnvironmentValues.truncationMode] = "truncationMode"
         keys[\EnvironmentValues.verticalSizeClass] = "verticalSizeClass"
+        keys[\EnvironmentValues.accessibilityEnabled] = "accessibilityEnabled"
+        keys[\EnvironmentValues.accessibilityInvertColors] = "accessibilityInvertColors"
+        keys[\EnvironmentValues.accessibilityReduceMotion] = "accessibilityReduceMotion"
+        keys[\EnvironmentValues.accessibilityReduceTransparency] = "accessibilityReduceTransparency"
+        keys[\EnvironmentValues.accessibilitySwitchControlEnabled] = "accessibilitySwitchControlEnabled"
+        keys[\EnvironmentValues.accessibilityVoiceOverEnabled] = "accessibilityVoiceOverEnabled"
+        keys[\EnvironmentValues.legibilityWeight] = "legibilityWeight"
+        keys[\EnvironmentValues.colorSchemeContrast] = "colorSchemeContrast"
         return keys
     }()
 
@@ -357,8 +404,8 @@ extension EnvironmentValues {
         set { fatalError("Set via dedicated View modifier") }
     }
 
-    @available(*, unavailable)
-    public var truncationMode: Any /* Text.TruncationMode */ {
+    /// The truncation mode inherited by text views, with tail as the default.
+    public var truncationMode: Text.TruncationMode {
         get { fatalError("Read via @Environment property wrapper") }
         set { fatalError("Set via dedicated View modifier") }
     }
@@ -506,8 +553,7 @@ extension EnvironmentValues {
 }
 
 extension EnvironmentValues {
-    @available(*, unavailable)
-    public var legibilityWeight: Any? /* LegibilityWeight? */ {
+    public var legibilityWeight: LegibilityWeight? {
         get { fatalError("Read via @Environment property wrapper") }
         set { fatalError("Set via dedicated View modifier") }
     }
@@ -538,8 +584,32 @@ extension EnvironmentValues {
 }
 
 extension EnvironmentValues {
-    @available(*, unavailable)
     public var accessibilityEnabled: Bool {
+        get { fatalError("Read via @Environment property wrapper") }
+        set { fatalError("Set via dedicated View modifier") }
+    }
+
+    public var accessibilityInvertColors: Bool {
+        get { fatalError("Read via @Environment property wrapper") }
+        set { fatalError("Set via dedicated View modifier") }
+    }
+
+    public var accessibilityReduceMotion: Bool {
+        get { fatalError("Read via @Environment property wrapper") }
+        set { fatalError("Set via dedicated View modifier") }
+    }
+
+    public var accessibilityReduceTransparency: Bool {
+        get { fatalError("Read via @Environment property wrapper") }
+        set { fatalError("Set via dedicated View modifier") }
+    }
+
+    public var accessibilitySwitchControlEnabled: Bool {
+        get { fatalError("Read via @Environment property wrapper") }
+        set { fatalError("Set via dedicated View modifier") }
+    }
+
+    public var accessibilityVoiceOverEnabled: Bool {
         get { fatalError("Read via @Environment property wrapper") }
         set { fatalError("Set via dedicated View modifier") }
     }
@@ -548,24 +618,6 @@ extension EnvironmentValues {
 extension EnvironmentValues {
     @available(*, unavailable)
     public var accessibilityDifferentiateWithoutColor: Bool {
-        get { fatalError("Read via @Environment property wrapper") }
-        set { fatalError("Set via dedicated View modifier") }
-    }
-
-    @available(*, unavailable)
-    public var accessibilityReduceTransparency: Bool {
-        get { fatalError("Read via @Environment property wrapper") }
-        set { fatalError("Set via dedicated View modifier") }
-    }
-
-    @available(*, unavailable)
-    public var accessibilityReduceMotion: Bool {
-        get { fatalError("Read via @Environment property wrapper") }
-        set { fatalError("Set via dedicated View modifier") }
-    }
-
-    @available(*, unavailable)
-    public var accessibilityInvertColors: Bool {
         get { fatalError("Read via @Environment property wrapper") }
         set { fatalError("Set via dedicated View modifier") }
     }
@@ -599,8 +651,7 @@ extension EnvironmentValues {
         set { fatalError("Set via dedicated View modifier") }
     }
 
-    @available(*, unavailable)
-    public var colorSchemeContrast: Any /* ColorSchemeContrast */ {
+    public var colorSchemeContrast: ColorSchemeContrast {
         get { fatalError("Read via @Environment property wrapper") }
         set { fatalError("Set via dedicated View modifier") }
     }

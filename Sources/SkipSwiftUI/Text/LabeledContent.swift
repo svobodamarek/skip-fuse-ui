@@ -1,34 +1,25 @@
 // Copyright 2025–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 import Foundation
 import SkipFuse
 import SkipUI
 
-// SwiftUI's own type constrains only its `View` conformance. Bridging needs
-// the conformance unconditionally, so the parameters are views here.
-public struct LabeledContent<Label, Content> where Label : View, Content : View {
-    private let label: Label
+public struct LabeledContent<Label, Content> where Label: View, Content: View {
     private let content: Content
+    private let label: Label
+    
+    nonisolated public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
+        self.content = content()
+        self.label = label()
+    }
 }
 
-extension LabeledContent : View {
-    nonisolated public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
-        self.label = label()
-        self.content = content()
-    }
-
+extension LabeledContent: View {
     public typealias Body = Never
 }
 
 extension LabeledContent : SkipUIBridging {
     public var Java_view: any SkipUI.View {
-        // SkipUI has no labeled content of its own. A row: the label leading and
-        // the content trailing in the secondary colour, as a form row shows it on iOS.
-        return HStack(spacing: 8) {
-            label
-            Spacer(minLength: 8)
-            content.foregroundStyle(Color.secondary)
-        }.Java_viewOrEmpty
+        return SkipUI.LabeledContent(bridgedContent: content.Java_viewOrEmpty, bridgedLabel: label.Java_viewOrEmpty)
     }
 }
 
@@ -65,26 +56,26 @@ extension LabeledContent where Label == Text, Content == Text {
         self.content = Text(value)
     }
 
-    @available(*, unavailable)
     public init<F>(_ titleKey: LocalizedStringKey, value: F.FormatInput, format: F) where F : FormatStyle, F.FormatInput : Equatable, F.FormatOutput == String {
-        fatalError()
+        self.label = Text(titleKey)
+        self.content = Text(value, format: format)
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init<F>(_ titleResource: AndroidLocalizedStringResource, value: F.FormatInput, format: F) where F : FormatStyle, F.FormatInput : Equatable, F.FormatOutput == String {
-        fatalError()
+        self.label = Text(titleResource)
+        self.content = Text(value, format: format)
     }
 
-    @available(*, unavailable)
     @_disfavoredOverload public init<S, F>(_ title: S, value: F.FormatInput, format: F) where S : StringProtocol, F : FormatStyle, F.FormatInput : Equatable, F.FormatOutput == String {
-        fatalError()
+        self.label = Text(title)
+        self.content = Text(value, format: format)
     }
 }
 
 extension LabeledContent where Label == LabeledContentStyleConfiguration.Label, Content == LabeledContentStyleConfiguration.Content {
-    @available(*, unavailable)
     public init(_ configuration: LabeledContentStyleConfiguration) {
-        fatalError()
+        self.label = configuration.label
+        self.content = configuration.content
     }
 }
 
@@ -125,7 +116,6 @@ public struct LabeledContentStyleConfiguration {
 }
 
 extension View {
-    @available(*, unavailable)
     nonisolated public func labeledContentStyle<S>(_ style: S) -> some View where S : LabeledContentStyle {
         stubView()
     }
