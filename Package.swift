@@ -46,9 +46,10 @@ let package = Package(
         .testTarget(name: "SkipSwiftUISamplesTests", dependencies: [
             "SkipSwiftUISamples",
             .product(name: "SkipBridge", package: "skip-bridge"),
-            .product(name: "SkipAndroidBridge", package: "skip-android-bridge"),
             .product(name: "SkipTest", package: "skip")
-        ], plugins: [.plugin(name: "skipstone", package: "skip")]),
+        ] + (android ? [
+            .product(name: "SkipAndroidBridge", package: "skip-android-bridge"),
+        ] : []), plugins: [.plugin(name: "skipstone", package: "skip")]),
         // Apple SwiftUI reference rendering for the animation-lifetime experiment.
         // No Skip plugin: AppKit pixel sampling must never be transpiled.
         .testTarget(name: "AnimationLifetimeReferenceTests", dependencies: ["SkipSwiftUISamples"]),

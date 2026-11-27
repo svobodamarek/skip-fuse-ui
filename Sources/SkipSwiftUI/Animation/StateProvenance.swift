@@ -1,6 +1,8 @@
 // Copyright 2025–2026 Skip
 import Foundation
+#if os(Android) || ROBOLECTRIC
 import SkipAndroidBridge
+#endif
 import SkipUI
 
 /// One animated write, shared by its readers until a consuming composition is applied.
@@ -65,6 +67,7 @@ enum StateProvenance {
     /// animation-scoped write, so earlier reads have nothing to record.
     private static let installObservationHook: Void = {
         #if SKIP_BRIDGE
+        #if os(Android) || ROBOLECTRIC
         BridgedObservationProvenance.currentToken = {
             return StateProvenance.makeWriteStamp()
         }
@@ -73,6 +76,7 @@ enum StateProvenance {
                 StateProvenance.recordRead(stamp)
             }
         }
+        #endif
         #endif
     }()
 

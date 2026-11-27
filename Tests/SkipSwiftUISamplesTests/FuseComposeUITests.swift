@@ -2,7 +2,9 @@
 import Foundation
 import XCTest
 import SkipBridge
+#if SKIP || os(Android) || ROBOLECTRIC
 import SkipAndroidBridge
+#endif
 import SkipSwiftUISamples
 
 #if SKIP
