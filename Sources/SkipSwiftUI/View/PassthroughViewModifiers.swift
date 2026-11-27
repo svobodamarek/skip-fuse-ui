@@ -4,7 +4,7 @@
 import CoreGraphics
 #endif
 
-// Modifiers that shared SwiftUI code uses for hit shapes, ideal-size layout,
+// Modifiers that shared SwiftUI code uses for hit shapes,
 // tooltips and layout priority. Compose has no bridged equivalent for them
 // yet, so the view is returned unchanged: the code compiles for Android and
 // the view keeps the size and hit area its layout gives it.
@@ -33,15 +33,6 @@ extension View {
     }
 
     nonisolated public func contentShape<S>(_ kind: ContentShapeKinds, _ shape: S, eoFill: Bool = false) -> some View where S : Shape {
-        return self
-    }
-
-    /// The view keeps the size its container proposes.
-    nonisolated public func fixedSize(horizontal: Bool, vertical: Bool) -> some View {
-        return self
-    }
-
-    nonisolated public func fixedSize() -> some View {
         return self
     }
 
