@@ -15,11 +15,11 @@ let package = Package(
         .library(name: "SkipSwiftUISamples", type: .dynamic, targets: ["SkipSwiftUISamples"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/svobodamarek/skip.git", branch: "feature/android-parity"),
-        .package(url: "https://github.com/svobodamarek/skip-fuse.git", branch: "feature/android-parity"),
+        .package(url: "https://github.com/svobodamarek/skip.git", branch: "main"),
+        .package(url: "https://github.com/svobodamarek/skip-fuse.git", branch: "main"),
         .package(url: "https://github.com/skiptools/skip-bridge.git", "0.17.3"..<"2.0.0"),
         .package(url: "https://github.com/skiptools/swift-jni.git", "0.5.0"..<"2.0.0"),
-        .package(url: "https://github.com/svobodamarek/skip-ui.git", branch: "feature/android-parity"),
+        .package(url: "https://github.com/svobodamarek/skip-ui.git", branch: "main"),
     ] + (android ? [
         .package(url: "https://github.com/skiptools/skip-android-bridge.git", "0.6.6"..<"2.0.0"),
     ] : []),
